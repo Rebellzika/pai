@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uma Surpresa para Você!</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Estilo base com a nova paleta de cores e fonte */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #1a202c; /* Fundo cinza escuro/azulado */
+            background-image: radial-gradient(circle at top right, rgba(56, 161, 105, 0.2), transparent 40%),
+                              radial-gradient(circle at bottom left, rgba(213, 160, 4, 0.2), transparent 40%);
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Classes para as telas */
+        .screen {
+            display: none;
+            min-height: 100vh;
+            padding: 1.5rem;
+            animation: fadeIn 1.2s ease-in-out;
+        }
+        
+        .screen.active {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Animação de Fade-in */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Estilo dos corações flutuantes */
+        .floating-hearts {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .heart {
+            position: absolute;
+            color: #D5A004; /* Cor dourada/âmbar para os corações */
+            font-size: 20px;
+            animation: float 8s ease-in-out infinite;
+            opacity: 0;
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.7; }
+            90% { opacity: 0.7; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* Estilo dos botões */
+        .btn {
+            background-color: #D5A004; /* Dourado/Âmbar */
+            color: #1a202c;
+            font-weight: 600;
+            padding: 0.8rem 2rem;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            transform: translateY(0);
+            box-shadow: 0 4px 15px rgba(213, 160, 4, 0.2);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(213, 160, 4, 0.3);
+        }
+
+        /* Estilo dos cards de mensagem */
+        .message-card {
+            background-color: rgba(45, 55, 72, 0.7); /* Fundo do card semi-transparente */
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* Estilo e animação para as fotos */
+        .photo-frame {
+            border-radius: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+            animation: photo-appear 1.5s ease-out;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        /* Container interno para controlar o overflow da imagem */
+        .photo-frame img {
+            border-radius: 14px;
+            overflow: hidden;
+        }
+        
+        /* Efeito de luz colorida nas bordas - bolinha andando */
+        .photo-frame::before {
+            content: '';
+            position: absolute;
+            top: -8px;
+            left: -8px;
+            right: -8px;
+            bottom: -8px;
+            border-radius: 20px;
+            z-index: -1;
+            opacity: 1;
+            background: transparent;
+        }
+        
+        /* Bolinha de luz andando nas bordas */
+        .photo-frame::after {
+            content: '';
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: radial-gradient(circle, #D5A004, #38A169, #D5A004);
+            border-radius: 50%;
+            box-shadow: 0 0 8px #D5A004, 0 0 12px #38A169;
+            z-index: 1;
+            opacity: 1;
+            top: -4px;
+            left: -4px;
+            animation: light-ball-orbit 6s linear infinite;
+        }
+        
+        @keyframes light-ball-orbit {
+            0% {
+                transform: translate(0, 0);
+            }
+            25% {
+                transform: translate(calc(100% + 8px), 0);
+            }
+            50% {
+                transform: translate(calc(100% + 8px), calc(100% + 8px));
+            }
+            75% {
+                transform: translate(0, calc(100% + 8px));
+            }
+            100% {
+                transform: translate(0, 0);
+            }
+        }
+        
+        /* Efeito hover para a foto */
+        .photo-frame:hover {
+            transform: scale(1.02);
+            box-shadow: 0 12px 30px rgba(213, 160, 4, 0.3);
+        }
+        
+        .photo-frame:hover::after {
+            animation-duration: 3s;
+            width: 10px;
+            height: 10px;
+            box-shadow: 0 0 10px #D5A004, 0 0 15px #38A169;
+        }
+        
+        /* Efeito de zoom ao clicar */
+        .photo-frame.zoomed {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(1.5);
+            z-index: 1000;
+            cursor: zoom-out;
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        
+        /* Esconde a bolinha de luz quando está no zoom */
+        .photo-frame.zoomed::after {
+            opacity: 0;
+            animation-play-state: paused;
+        }
+        
+        /* Overlay escuro quando a foto está ampliada - mais transparente */
+        .photo-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 999;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .photo-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+    </style>
+</head>
+<body>
+    <!-- Corações flutuando no fundo -->
+    <div class="floating-hearts" id="hearts-container"></div>
+    
+    <!-- Overlay para efeito de zoom -->
+    <div class="photo-overlay" id="photo-overlay"></div>
+    
+    <!-- Elemento de áudio para a música -->
+    <audio id="background-music" loop>
+        <source src="soprodavida.mp3" type="audio/mpeg">
+        Seu navegador não suporta o elemento de áudio.
+    </audio>
+
+    <!-- Tela de Login -->
+    <div id="login-screen" class="screen active">
+        <div class="text-center max-w-md mx-auto">
+            <h1 class="text-4xl md:text-5xl font-bold text-white mb-4">Uma surpresa especial</h1>
+            <p class="text-xl text-gray-300 mb-8">Feita com muito carinho para você.</p>
+            
+            <div class="message-card p-8">
+                <h2 class="text-xl font-semibold text-white mb-4">Para continuar, por favor responda:</h2>
+                <p class="text-gray-300 mb-6">Qual é o nome do seu único filho homem?</p>
+                <input 
+                    type="text" 
+                    id="login-input" 
+                    placeholder="Digite o nome aqui"
+                    class="w-full p-3 bg-gray-700 text-white rounded-lg border border-gray-600 text-center text-lg focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                >
+                <button id="login-btn" class="btn w-full mt-6">Entrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tela 1: Mensagem sobre dedicação -->
+    <div id="message1-screen" class="screen">
+        <div class="message-card p-6 md:p-8 max-w-2xl text-center">
+            <div class="photo-frame mb-6 mx-auto w-48 h-48 md:w-56 md:h-56">
+                <img src="pai.png" alt="Foto do pai com o carro" class="w-full h-full object-cover">
+            </div>
+            <h2 class="text-2xl md:text-3xl font-bold text-white mb-4">Um Exemplo de Trabalho</h2>
+            <p class="text-lg text-gray-300 leading-relaxed">
+                Pai, hoje eu queria tirar um momento para te agradecer. Lembro de ver sua dedicação e seu esforço incansável para garantir que nunca nos faltasse nada. Sua força e sua ética de trabalho são coisas que sempre admirei no senhor e que levo como exemplo para a minha vida. Obrigado por ter sido a base de tudo.
+            </p>
+            <button id="next1-btn" class="btn mt-8">Continuar &rarr;</button>
+        </div>
+    </div>
+
+    <!-- Tela 2: Mensagem sobre gratidão -->
+    <div id="message2-screen" class="screen">
+        <div class="message-card p-6 md:p-8 max-w-2xl text-center">
+            <div class="photo-frame mb-6 mx-auto w-48 h-48 md:w-56 md:h-56">
+                <img src="pai 2.png" alt="Foto do pai na formatura" class="w-full h-full object-cover object-top">
+            </div>
+            <h2 class="text-2xl md:text-3xl font-bold text-white mb-4">Gratidão e Orgulho</h2>
+            <p class="text-lg text-gray-300 leading-relaxed">
+                A vida tem seus altos e baixos, e sei que nem sempre foi fácil. Temos nossas diferenças, mas hoje, o que eu quero celebrar é a sua vida e tudo que o senhor representa. Sou grato por todos os momentos, pelos ensinamentos, e pelo senhor ser meu pai. O senhor é uma parte fundamental de quem eu sou.
+            </p>
+            <div class="flex justify-center gap-4 mt-8">
+                 <button id="prev2-btn" class="btn bg-gray-600 hover:bg-gray-500 text-white">&larr; Voltar</button>
+                 <button id="next2-btn" class="btn">Ver Surpresa Final &rarr;</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tela Final: Feliz Aniversário -->
+    <div id="birthday-screen" class="screen">
+        <div class="message-card p-6 md:p-8 max-w-2xl text-center">
+             <div class="photo-frame mb-6 mx-auto w-48 h-48 md:w-56 md:h-56">
+                <img src="Eu e meu pai.png" alt="Foto do pai e filho juntos" class="w-full h-full object-cover">
+            </div>
+            <h1 class="text-4xl md:text-5xl font-bold text-white mb-4" style="color: #D5A004;">
+                FELIZ ANIVERSÁRIO PAI!
+            </h1>
+            <p class="text-lg text-gray-300 leading-relaxed mb-6">
+                Que este novo ciclo traga muita saúde, paz, e incontáveis alegrias. Que o senhor continue sendo essa pessoa forte e batalhadora. Tenho muito orgulho de ser seu filho.
+                <br><br>
+                <strong>Parabéns pelo seu dia!</strong>
+                <br>
+                Com todo carinho, Paulo Renato.
+            </p>
+            <button id="back-to-start-btn" class="btn">← Rever Mensagens</button>
+        </div>
+    </div>
+
+    <script>
+        const screens = {
+            login: document.getElementById('login-screen'),
+            message1: document.getElementById('message1-screen'),
+            message2: document.getElementById('message2-screen'),
+            birthday: document.getElementById('birthday-screen')
+        };
+        const loginInput = document.getElementById('login-input');
+        const loginBtn = document.getElementById('login-btn');
+        const next1Btn = document.getElementById('next1-btn');
+        const prev2Btn = document.getElementById('prev2-btn');
+        const next2Btn = document.getElementById('next2-btn');
+        const backToStartBtn = document.getElementById('back-to-start-btn');
+
+        // Função para trocar de tela
+        function showScreen(screenId) {
+            Object.values(screens).forEach(screen => screen.classList.remove('active'));
+            if (screens[screenId]) {
+                screens[screenId].classList.add('active');
+            }
+        }
+
+        // Função para criar corações flutuantes
+        function createFloatingHearts(count = 20) {
+            const container = document.getElementById('hearts-container');
+            if (!container) return;
+            container.innerHTML = ''; // Limpa corações antigos
+
+            for (let i = 0; i < count; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'heart';
+                heart.innerHTML = '&#x2665;'; // Entidade HTML para coração
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.animationDelay = Math.random() * 8 + 's';
+                heart.style.animationDuration = (Math.random() * 5 + 5) + 's';
+                heart.style.fontSize = (Math.random() * 10 + 15) + 'px';
+                container.appendChild(heart);
+            }
+        }
+        
+        // Função para efeito de zoom nas fotos
+        function setupPhotoZoom() {
+            const photoFrames = document.querySelectorAll('.photo-frame');
+            const overlay = document.getElementById('photo-overlay');
+            
+            photoFrames.forEach(frame => {
+                frame.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    
+                    if (this.classList.contains('zoomed')) {
+                        // Se já está ampliada, fecha
+                        this.classList.remove('zoomed');
+                        overlay.classList.remove('active');
+                    } else {
+                        // Remove zoom de outras fotos
+                        photoFrames.forEach(f => f.classList.remove('zoomed'));
+                        
+                        // Aplica zoom na foto clicada
+                        this.classList.add('zoomed');
+                        overlay.classList.add('active');
+                    }
+                });
+            });
+            
+            // Fecha o zoom ao clicar no overlay
+            overlay.addEventListener('click', function() {
+                photoFrames.forEach(f => f.classList.remove('zoomed'));
+                this.classList.remove('active');
+            });
+            
+            // Fecha o zoom ao pressionar ESC
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    photoFrames.forEach(f => f.classList.remove('zoomed'));
+                    overlay.classList.remove('active');
+                }
+            });
+        }
+
+        // Lógica do Login
+        function handleLogin() {
+            const answer = loginInput.value.toLowerCase().trim();
+            const correctAnswers = ['paulo renato', 'paulo', 'renato'];
+            if (correctAnswers.includes(answer)) {
+                // Inicia a música quando o login for bem-sucedido
+                const music = document.getElementById('background-music');
+                if (music) {
+                    music.play().catch(e => {
+                        console.log('Não foi possível reproduzir a música automaticamente:', e);
+                    });
+                }
+                showScreen('message1');
+            } else {
+                // Cria uma mensagem de erro customizada
+                let errorMsg = document.getElementById('error-msg');
+                if (!errorMsg) {
+                    errorMsg = document.createElement('p');
+                    errorMsg.id = 'error-msg';
+                    errorMsg.className = 'text-red-400 mt-4';
+                    loginInput.parentElement.appendChild(errorMsg);
+                }
+                errorMsg.textContent = 'Resposta incorreta. Tente novamente.';
+                loginInput.value = '';
+                loginInput.focus();
+            }
+        }
+
+        loginBtn.addEventListener('click', handleLogin);
+        loginInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                handleLogin();
+            }
+        });
+        
+        // Navegação entre as telas
+        next1Btn.addEventListener('click', () => showScreen('message2'));
+        prev2Btn.addEventListener('click', () => showScreen('message1'));
+        next2Btn.addEventListener('click', () => showScreen('birthday'));
+        backToStartBtn.addEventListener('click', () => showScreen('message1'));
+
+        // Inicia a animação dos corações e configura o zoom das fotos
+        createFloatingHearts();
+        setupPhotoZoom();
+    </script>
+</body>
+</html>
